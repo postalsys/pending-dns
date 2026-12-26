@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.3](https://github.com/postalsys/pending-dns/compare/v1.4.2...v1.4.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* run the DNS server in one process on Windows, where it could not start ([22b764c](https://github.com/postalsys/pending-dns/commit/22b764c1ded3f8ea1eeb10a270a3d4a8a770e452))
+* update dependencies with known security issues ([b6e33c8](https://github.com/postalsys/pending-dns/commit/b6e33c8bb683608b71bc99bd26b2bb980a11edd2))
+
 ## [1.4.2](https://github.com/postalsys/pending-dns/compare/v1.4.1...v1.4.2) (2026-08-20)
 
 
