@@ -108,6 +108,7 @@ workers = 2
 # path to error files, you can use your own error pages instead of the default ones
 # make sure though that the service user is able to read these
 # 1) All paths are relative to working directory, eg. /opt/pending-dns
+# 2) A relative path that is not there is looked up among the files that come with PendingDNS, as the default ones are
 [public.errors]
 error404 = "./views/errors/404.hbs"
 error500 = "./views/errors/500.hbs"

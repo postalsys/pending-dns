@@ -81,6 +81,7 @@
         "assets": [
             "lib/lua/**/*",
             "config/*.pem",
+            "views/**/*",
             "licenses.txt",
             "LICENSE.txt",
             "help.txt"

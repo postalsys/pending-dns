@@ -1,15 +1,15 @@
 #!/bin/bash
-# check-binary.sh <binary> <version>: starts the server against a Redis of its own, adds a record over the API and looks
-# it up over DNS. The one script here that is not shared with the other repositories. With REDIS_URL set it uses that
+# check-binary.sh <binary> <version>: starts the server against a Redis of its own, adds a record over the API, looks it
+# up over DNS and gets the error page of the web server. The one script here that is not shared with the other repositories. With REDIS_URL set it uses that
 # (empty) database and starts none
 set -euo pipefail
 
-binary=$1
+binary=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 version=$2
 
 fail() {
     echo "::error::$*"
-    [ ! -f server.log ] || tail -n 40 server.log | cut -c1-600
+    [ ! -f "${log:-}" ] || tail -n 40 "$log" | cut -c1-600
     exit 1
 }
 
@@ -39,8 +39,11 @@ if [ -z "${REDIS_URL:-}" ]; then
     esac
 fi
 
-export NODE_CONFIG_PATH=config/default.toml
-"$binary" --dbs.redis="$REDIS_URL" --acme.email=test@example.com --api.port=5080 --dns.port=5053 --log.level=info >server.log 2>&1 &
+# from an empty folder, as an installed command is started: next to the sources it would find files that it does not carry
+export NODE_CONFIG_PATH="$PWD/config/default.toml"
+log="$PWD/server.log"
+cd "$(mktemp -d)"
+"$binary" --dbs.redis="$REDIS_URL" --acme.email=test@example.com --api.port=5080 --dns.port=5053 --log.level=info >"$log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 
@@ -60,4 +63,11 @@ answer=$(node -e '
     resolver.resolve4("www.example.com").then(list => console.log(list.join(" ")), err => console.log(err.message));
 ' | tr -d '\r')
 [ "$answer" = 192.0.2.7 ] || fail "the DNS server answers '$answer', not 192.0.2.7"
-echo "serves the record it was given"
+
+page=$(curl -s --retry 10 --retry-connrefused --retry-delay 1 -H 'Host: nothing.example.com' http://127.0.0.1:6080/ || true)
+grep -qi '404' <<<"$page" || fail "the web server does not give its error page: ${page:0:200}"
+
+# a part of the server that crashes is started again and again, and the rest goes on working
+crashes=$(grep -cE '"level":60|"msg":"Worker (died|exited)"' "$log" || true)
+[ "$crashes" -eq 0 ] || fail "$crashes crashes in the log"
+echo "serves the record it was given, and nothing crashed"
