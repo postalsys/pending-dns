@@ -31,7 +31,7 @@ NODE_ENV=test node --test --test-force-exit --test-name-pattern="wildcard" test/
 
 ### Building standalone executables
 
-Executables are built with `@yao-pkg/pkg` (the maintained `pkg` fork) via the `pkg` block in `package.json`, targeting node24. The org-wide `../emailengine-api/upload.sh <repo>` script installs `@yao-pkg/pkg` globally, then runs `npm run build-source` followed by `npm run build-dist` (or `build-dist-fast` for an unsigned test build) and signs/notarizes/uploads the artifacts. Output binaries are named `pending-dns-<target>` under `ee-dist/`.
+Executables are built with `@yao-pkg/pkg` (the maintained `pkg` fork) via the `pkg` block in `package.json`, targeting node24. `.github/workflows/binaries.yml` builds, signs and tests them for a release and uploads them to its draft, which `release.yaml` publishes last. Apart from `check-binary.sh`, the scripts in `.github/release/` are the same files in EmailEngine, mailauth, pubface, eml-lint and pending-dns, so change them together.
 
 Because workers are loaded through **dynamic `require()` / `worker_threads`** (see below), `pkg.scripts` must list `lib/**/*.js` and `workers/**/*.js` or the worker code is missing from the snapshot. Runtime files read via `__dirname` (`lib/lua/health.lua`, `config/*.pem`) must be in `pkg.assets`. Do **not** add `pkg.options` like `max_old_space_size`: the workers forward `argv`, and an injected V8 flag leaks in as a bogus module path and crashes every worker.
 
