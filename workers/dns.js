@@ -6,6 +6,7 @@ const cluster = require('cluster');
 const logger = require('../lib/logger').child({ component: 'dns-worker' });
 const config = require('wild-config');
 const { installCrashHandlers } = require('../lib/close-process');
+const { runsWithoutCluster } = require('../lib/cluster-mode');
 
 const workerName = 'dns';
 
@@ -35,8 +36,7 @@ const run = () => {
 if (cluster.isMaster) {
     logger.warn({ msg: 'Master process running', workerName });
 
-    if (config[workerName].workers === 1 && !config.process.user && !config.process.group) {
-        // no cluster needed
+    if (runsWithoutCluster(config[workerName].workers, config.process)) {
         run();
     } else {
         const fork = () => {

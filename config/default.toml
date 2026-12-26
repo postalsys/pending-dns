@@ -34,7 +34,7 @@ host = "127.0.0.1"
 [dns]
 # If enabled=false then DNS server is not started and configuration is not used
 enabled = true
-workers = 2
+workers = 2 # always 1 on Windows
 
 # Default TTL value for all records
 ttl = 300 # 5 min
