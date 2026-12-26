@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.4](https://github.com/postalsys/pending-dns/compare/v1.4.3...v1.4.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* find the default error pages when the server is started from any folder ([32d1ea1](https://github.com/postalsys/pending-dns/commit/32d1ea1229f2d97af686c60d8d2d2c476a13f9fa))
+
 ## [1.4.3](https://github.com/postalsys/pending-dns/compare/v1.4.2...v1.4.3) (2026-12-26)
 
 
