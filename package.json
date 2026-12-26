@@ -1,6 +1,6 @@
 {
     "name": "pending-dns",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "description": "Lightweight API driven DNS server",
     "productTitle": "PendingDNS",
     "main": "index.js",
