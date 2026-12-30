@@ -27,6 +27,15 @@ jobs:
               with:
                   node-version: 24
 
+            # Before the SSH key is there, and without lifecycle scripts: nothing from npm runs next to it
+            - name: Build the archive
+              env:
+                  NODE_ENV: production
+              run: |
+                  echo $GITHUB_SHA > commit.txt
+                  npm ci --omit=dev --ignore-scripts
+                  tar czf /tmp/pending-dns.tar.gz --exclude .git .
+
             - name: Install SSH key
               uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3 # v2
               with:
@@ -37,13 +46,9 @@ jobs:
               env:
                   TARGET_HOST_01: dns-01.emailengine.app
                   TARGET_HOST_02: dns-02.emailengine.app
-                  NODE_ENV: production
                   SERVICE_NAME: pending-dns
               id: deploy
               run: |
-                  echo $GITHUB_SHA > commit.txt
-                  npm install --omit=dev
-                  tar czf /tmp/${SERVICE_NAME}.tar.gz --exclude .git .
                   scp /tmp/${SERVICE_NAME}.tar.gz deploy@${TARGET_HOST_01}:
                   scp /tmp/${SERVICE_NAME}.tar.gz deploy@${TARGET_HOST_02}:
                   ssh deploy@$TARGET_HOST_01 "/opt/deploy.sh ${SERVICE_NAME}"
